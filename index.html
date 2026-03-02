@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIP-SC - Trastornos Impulsivo Compulsivos</title>
+    <style>
+        :root { 
+            --azul-oscuro: #0a2558; 
+            --azul-medio: #1e56a0; 
+            --azul-claro: #d6e4f0;
+            --azul-intercalado: #f1f6fa;
+            --gris-fondo: #f9f9f9; 
+            --blanco: #ffffff;
+            --highlight-si: #ffe0e0;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: var(--azul-claro); 
+            color: #333; 
+            margin: 0; 
+            padding: 20px; 
+        }
+
+        .container { 
+            max-width: 900px; 
+            margin: auto; 
+            background: var(--blanco); 
+            padding: 30px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); 
+        }
+        
+        h1 { 
+            color: var(--azul-oscuro); 
+            text-align: center; 
+            margin-bottom: 20px; 
+            font-size: 1.8em; 
+            font-weight: 800;
+            border-bottom: 3px solid var(--azul-oscuro); 
+            padding-bottom: 10px;
+        }
+        
+        .datos-clinicos { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: 12px; 
+            background: var(--gris-fondo); 
+            padding: 15px; 
+            border: 1px solid var(--azul-claro); 
+            border-radius: 6px; 
+            margin-bottom: 20px; 
+        }
+
+        .field label { 
+            font-weight: bold; 
+            font-size: 0.85em; 
+            color: var(--azul-oscuro); 
+            display: block; 
+            margin-bottom: 3px; 
+        }
+
+        input, select { 
+            width: 100%; 
+            padding: 8px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            font-size: 0.95em;
+        }
+
+        .instrucciones {
+            background: var(--azul-intercalado);
+            padding: 15px;
+            border-left: 5px solid var(--azul-medio);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            font-size: 0.9em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        /* CABECERA FIJA (STICKY) */
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: var(--azul-oscuro);
+            color: white;
+            padding: 12px;
+            font-size: 0.9em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .seccion-header {
+            background-color: var(--azul-medio);
+            color: white;
+            text-align: left;
+            padding: 8px 15px;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #eee;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: var(--azul-intercalado);
+        }
+
+        .pregunta-text {
+            width: 70%;
+            font-size: 0.95em;
+        }
+
+        .opcion-cell {
+            text-align: center;
+            cursor: pointer;
+            width: 15%;
+            transition: background 0.2s;
+        }
+
+        .opcion-cell:hover {
+            background-color: var(--azul-claro) !important;
+        }
+
+        input[type="radio"] {
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+
+        .btn-imprimir {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--azul-oscuro);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; width: 100%; padding: 0; }
+            .btn-imprimir, .instrucciones, #mainTable { display: none !important; }
+            h1 { font-size: 1.4em; margin-bottom: 10px; }
+            .datos-clinicos { grid-template-columns: repeat(4, 1fr); padding: 5px; font-size: 0.8em; margin-bottom: 10px; }
+            thead th { position: static; }
+            .print-only { display: block !important; }
+            .resumen-table { width: 100%; font-size: 0.85em; border-collapse: collapse; }
+            .resumen-table td, .resumen-table th { border: 1px solid #ccc; padding: 4px 8px; }
+            .si-highlight { background-color: #fdd !important; font-weight: bold; }
+            .total-final { 
+                margin-top: 15px; 
+                padding: 10px; 
+                border: 2px solid var(--azul-oscuro); 
+                text-align: right; 
+                font-weight: bold;
+            }
+        }
+
+        .print-only { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>QUIP-SC: Cuestionario para los trastornos impulsivos compulsivos en la enfermedad de Parkinson</h1>
+    
+    <div class="datos-clinicos">
+        <div class="field"><label>Nombre y Apellido:</label><input type="text" id="nombre"></div>
+        <div class="field"><label>Edad:</label><input type="number" id="edad"></div>
+        <div class="field"><label>Fecha:</label><input type="date" id="fecha"></div>
+        <div class="field">
+            <label>Contestado por:</label>
+            <select id="informante">
+                <option value="Paciente">Paciente</option>
+                <option value="Acompañante">Acompañante</option>
+                <option value="Ambos">Ambos</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="instrucciones">
+        INSTRUCCIONES: Responder las siguientes preguntas basadas en el comportamiento en cualquier momento de la enfermedad de Parkinson durante por lo menos 4 semanas.
+    </div>
+
+    <table id="mainTable">
+        <thead>
+            <tr>
+                <th>Pregunta</th>
+                <th>SÍ</th>
+                <th>NO</th>
+            </tr>
+        </thead>
+        <tbody id="quizBody"></tbody>
+    </table>
+
+    <button class="btn-imprimir" onclick="generarReporte()">Imprimir Formulario / Guardar PDF</button>
+
+    <div class="print-only" id="printArea">
+        <h3 style="border-bottom: 1px solid var(--azul-oscuro);">Resultados de la Evaluación</h3>
+        <table class="resumen-table">
+            <thead>
+                <tr>
+                    <th>Pregunta</th>
+                    <th style="width: 80px;">Respuesta</th>
+                </tr>
+            </thead>
+            <tbody id="resumenBody"></tbody>
+        </table>
+        <div class="total-final" id="totalTexto"></div>
+    </div>
+</div>
+
+<script>
+    const contenido = [
+        { titulo: "1. Juego", preguntas: [
+            "1.1 ¿Usted u otros piensan que tiene (o ha tenido) problemas con el juego excesivo? (como casinos, juego en internet, apuestas, loterías, póker)",
+            "1.2 ¿Tiene problemas para controlar las conductas de juego? (como aumentar las mismas con el tiempo o tener problemas para dejar de jugar)"
+        ]},
+        { titulo: "2. Sexo", preguntas: [
+            "2.1 ¿Usted u otros piensan que tiene (o ha tenido) problemas con conductas sexuales? (como hacer propuestas sexuales a otros, promiscuidad, prostitución, cambios en la orientación sexual, masturbación, actividades sexuales en internet o telefónicas o pornografía)",
+            "2.2 ¿Piensa demasiado en las conductas sexuales? (como tener problemas para mantener tales pensamientos fuera de la mente o sentirse culpable)"
+        ]},
+        { titulo: "3. Compras", preguntas: [
+            "3.1 ¿Usted u otros piensan que tiene (o ha tenido) un problema con comprar excesivamente? (como comprar muchas veces la misma cosa o comprar cosas que no necesita o usa)",
+            "3.2 ¿Entabla actividades específicamente para continuar las conductas de compra? (como ocultar lo que hace, mentir, acumular, pedir préstamos, tener deudas, robar o delinquir)"
+        ]},
+        { titulo: "4. Comida", preguntas: [
+            "4.1 ¿Usted u otros piensan que tiene problemas con conductas alimentarias? (como comer grandes cantidades de comida, más rápidamente de lo normal o hasta sentirse inconfortablemente saciado)",
+            "4.2 ¿Tiene impulsos o deseos de comer que considera excesivos o que causan malestar? (incluido volverse irritable cuando no puede llevar a cabo la conducta)"
+        ]},
+        { titulo: "5. Otras conductas", preguntas: [
+            "5.1 ¿Usted u otros piensan que pierde demasiado tiempo en tareas específicas, aficiones, y otras actividades organizadas? (como escribir, pintar, jardinería, reparar o desmontar cosas, coleccionar, trabajo, uso de computadora)",
+            "5.2 ¿Usted u otros piensan que pierde demasiado tiempo en repetir actividades físicas simples? (como limpiar, ordenar, manipular clasificar u organizar objetos, etc)",
+            "5.3 ¿Usted u otros piensan que pierde demasiado tiempo en caminar o conducir sin un destino o finalidad específica?"
+        ]},
+        { titulo: "6. Uso de medicación", preguntas: [
+            "6.1 ¿Usted u otros (incluyendo su médico) piensan que toma demasiada medicación para el Parkinson?",
+            "6.2 ¿Tiene usted dificultad para controlar el uso de la medicación para el Parkinson? (como experimentar un fuerte deseo de tomar más medicación o sentirse de mal humor o desmotivado con las dosis más bajas)"
+        ]}
+    ];
+
+    const quizBody = document.getElementById('quizBody');
+    let qIndex = 0;
+
+    contenido.forEach(seccion => {
+        const headerRow = document.createElement('tr');
+        headerRow.innerHTML = `<td colspan="3" class="seccion-header">${seccion.titulo}</td>`;
+        quizBody.appendChild(headerRow);
+
+        seccion.preguntas.forEach(texto => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="pregunta-text">${texto}</td>
+                <td class="opcion-cell" onclick="document.getElementsByName('p${qIndex}')[0].checked=true;">
+                    <input type="radio" name="p${qIndex}" value="si">
+                </td>
+                <td class="opcion-cell" onclick="document.getElementsByName('p${qIndex}')[1].checked=true;">
+                    <input type="radio" name="p${qIndex}" value="no">
+                </td>
+            `;
+            quizBody.appendChild(row);
+            qIndex++;
+        });
+    });
+
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    function generarReporte() {
+        const resumenBody = document.getElementById('resumenBody');
+        resumenBody.innerHTML = "";
+        let totalSi = 0;
+        let globalQIndex = 0;
+
+        contenido.forEach(seccion => {
+            seccion.preguntas.forEach(texto => {
+                const radios = document.getElementsByName(`p${globalQIndex}`);
+                let seleccion = "";
+                let valor = "";
+
+                radios.forEach(r => {
+                    if(r.checked) {
+                        valor = r.value;
+                        seleccion = r.value.toUpperCase();
+                    }
+                });
+
+                if(valor === "si") {
+                    totalSi++;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${texto}</td><td style="text-align:center" class="si-highlight">${seleccion}</td>`;
+                    resumenBody.appendChild(row);
+                } else if(valor === "no") {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td>${texto}</td><td style="text-align:center">${seleccion}</td>`;
+                    resumenBody.appendChild(row);
+                }
+                globalQIndex++;
+            });
+        });
+
+        document.getElementById('totalTexto').innerText = `TOTAL RESPUESTAS "SÍ": ${totalSi}`;
+        window.print();
+    }
+</script>
+
+</body>
+</html>
